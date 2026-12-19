@@ -1,5 +1,3 @@
-/* 学习通课件下载器 - 弹窗脚本 */
-
 const listEl = document.getElementById("list");
 const statusEl = document.getElementById("status");
 const refreshBtn = document.getElementById("refresh");
@@ -30,10 +28,48 @@ function outName(d, ext) {
   return base + (ext ? "." + ext : "");
 }
 
+async function preview(expectedId) {
+  const [{ result }] = await chrome.scripting.executeScript({
+    target: { tabId },
+    world: "MAIN",
+    args: [expectedId || ""],
+    func: (expected) => {
+      if (location.origin !== "https://pan-yz.cldisk.com" ||
+          location.pathname !== "/preview/v2/objectshowpreview.html") return null;
+      const info = window.fileinfo;
+      const objectId = new URLSearchParams(location.search).get("objectid");
+      const name = info?.name || document.querySelector("#fileInfoNameInput")?.value;
+      if (!objectId || !/\.docx?$/i.test(name) || !info?.download ||
+          (info.objectId && info.objectId !== objectId)) return null;
+      const url = new URL(info.download);
+      if (url.protocol !== "https:" || !url.hostname.endsWith(".cldisk.com") ||
+          url.pathname !== "/download/" + objectId) return null;
+      if (expected) {
+        if (expected !== objectId) return null;
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+      }
+      return { objectId, name, preview: true, filesize: info.filesize };
+    },
+  });
+  return result;
+}
+
 async function load() {
   statusEl.textContent = "正在读取当前页面…";
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   tabId = tab.id;
+  if (tab.url?.split("?")[0] === "https://pan-yz.cldisk.com/preview/v2/objectshowpreview.html") {
+    const doc = await preview().catch(() => null);
+    docs = doc ? [doc] : [];
+    render();
+    if (!doc) statusEl.textContent = "未发现可下载的 Word 文档";
+    return;
+  }
   const res = await chrome.runtime.sendMessage({ type: "CX_LIST", tabId });
   docs = (res && res.docs) || [];
   render();
@@ -44,11 +80,11 @@ function render() {
 
   if (!docs.length) {
     statusEl.textContent =
-      "当前标签页还没发现课件。请打开学习通课程里包含 PPT/文档的章节页面，稍等 1~2 秒再点「刷新检测」。";
+      "当前页面未发现课件";
     return;
   }
 
-  statusEl.textContent = "发现 " + docs.length + " 个课件：";
+  statusEl.textContent = "发现 " + docs.length + " 个课件";
 
   docs.forEach((d) => {
     const item = document.createElement("div");
@@ -67,13 +103,14 @@ function render() {
 
     const dlBtn = document.createElement("button");
     dlBtn.className = "primary";
-    dlBtn.textContent = "⬇️ 下载原件";
+    dlBtn.textContent = "下载原件";
     dlBtn.addEventListener("click", () => downloadOriginal(d, dlBtn));
     btns.appendChild(dlBtn);
 
     if (d.images && d.images.length) {
       const imgBtn = document.createElement("button");
-      imgBtn.textContent = "🖼️ 页面图片(" + d.images.length + ")";
+      imgBtn.className = "images";
+      imgBtn.textContent = "页面图片(" + d.images.length + ")";
       imgBtn.addEventListener("click", () => downloadImages(d, imgBtn));
       btns.appendChild(imgBtn);
     }
@@ -87,16 +124,21 @@ async function downloadOriginal(d, btn) {
   btn.disabled = true;
   btn.textContent = "处理中…";
   try {
-    const res = await chrome.runtime.sendMessage({
+    if (d.preview) {
+      if (!await preview(d.objectId)) throw new Error("请刷新预览页后重试");
+      btn.textContent = "已请求下载";
+    } else {
+      const res = await chrome.runtime.sendMessage({
       type: "CX_DOWNLOAD_ORIGINAL",
       tabId,
       objectId: d.objectId,
     });
     if (res && res.error) throw new Error(res.error);
     btn.textContent =
-      res && res.via === "auto-tab" ? "✅ 已打开预览页自动下载" : "✅ 已开始下载";
+      res && res.via === "auto-tab" ? "已打开预览页自动下载" : "已开始下载";
+    }
   } catch (e) {
-    btn.textContent = "❌ " + e.message;
+    btn.textContent = "" + e.message;
   }
   setTimeout(() => {
     btn.textContent = label;
@@ -122,15 +164,22 @@ async function downloadImages(d, btn) {
       });
       if (!res || !res.ok) throw new Error((res && res.message) || "下载失败");
     }
-    btn.textContent = "✅ 全部已下载";
+    btn.textContent = "全部已下载";
   } catch (e) {
-    btn.textContent = "❌ " + e.message;
+    btn.textContent = "" + e.message;
   }
   setTimeout(() => {
     btn.textContent = label;
     btn.disabled = false;
   }, 3000);
 }
+
+const info = document.querySelector("#info");
+const help = document.querySelector("#help");
+info.onclick = () => {
+  help.hidden = !help.hidden;
+  info.setAttribute("aria-expanded", String(!help.hidden));
+};
 
 refreshBtn.addEventListener("click", load);
 load();

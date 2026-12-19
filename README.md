@@ -2,6 +2,12 @@
 
 一键下载学习通（Chaoxing）课程页面里的 **PPT/PPTX/PDF/Word 等课件原件**，适用于 `mooc1.chaoxing.com`、`mooc1-2.chaoxing.com`、`mooc2-ans.chaoxing.com` 等各类学习通课程学习页。
 
+## v1.2.0
+
+在 pan-yz.cldisk.com 的独立 Word 预览页加载完成后，点击扩展中的「下载原件」。目前支持页面已提供下载地址的 DOC 和 DOCX。点击信息按钮查看使用说明。
+
+界面和扩展图标使用 Google Material Symbols Rounded 的本地子集，遵循 Apache 2.0 许可，详见 Material-Symbols-LICENSE.txt。
+
 ## 工作原理（已在真实页面实测）
 
 1. 内容脚本在学习通页面抓取课件卡片 `iframe[objectid]`，从 `data` 属性拿到 `objectid / 文件名 / 类型 / 页数`。

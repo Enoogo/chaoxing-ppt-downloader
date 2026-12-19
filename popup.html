@@ -1,86 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <title>学习通课件下载器</title>
-    <style>
-      body {
-        width: 380px;
-        margin: 0;
-        padding: 12px;
-        font: 13px/1.6 "Microsoft YaHei", "PingFang SC", sans-serif;
-        background: #f7f8fa;
-        color: #222;
-      }
-      h1 {
-        font-size: 15px;
-        margin: 0 0 8px;
-      }
-      #status {
-        color: #666;
-        margin-bottom: 10px;
-        min-height: 20px;
-      }
-      .item {
-        background: #fff;
-        border: 1px solid #e3e6ea;
-        border-radius: 8px;
-        padding: 10px;
-        margin-bottom: 8px;
-      }
-      .name {
-        font-weight: 600;
-        word-break: break-all;
-      }
-      .meta {
-        color: #888;
-        font-size: 12px;
-        margin: 2px 0 8px;
-      }
-      .btns {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      button {
-        border: 1px solid #c9d2dc;
-        background: #fff;
-        border-radius: 6px;
-        padding: 4px 10px;
-        cursor: pointer;
-        font-size: 12px;
-      }
-      button:hover {
-        background: #eef4fb;
-        border-color: #7aa7d9;
-      }
-      button.primary {
-        background: #2b6de5;
-        border-color: #2b6de5;
-        color: #fff;
-      }
-      button.primary:hover {
-        background: #1f5bc7;
-      }
-      button:disabled {
-        opacity: 0.5;
-        cursor: default;
-      }
-      #refresh {
-        margin-bottom: 10px;
-      }
-      .empty {
-        color: #999;
-        text-align: center;
-        padding: 20px 10px;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>📚 学习通课件下载器</h1>
-    <div id="status">正在读取当前页面…</div>
-    <button id="refresh">🔄 刷新检测</button>
-    <div id="list"></div>
-    <script src="popup.js"></script>
-  </body>
+<meta charset="utf-8">
+<title>学习通课件下载器</title>
+<style>
+@font-face{font-family:Symbols;src:url(symbols.ttf)}
+body{width:360px;margin:0;padding:18px;background:#faf8ff;color:#1c1b23;font:14px/1.6 "Microsoft YaHei",sans-serif}
+header,.btns,button{display:flex;align-items:center;gap:8px}
+h1{font-size:20px;font-weight:500;margin:0 auto 0 0}
+button{font:500 14px "Microsoft YaHei";border:none;border-radius:24px;min-height:40px;padding:0 18px;background:#e6e0ff;color:#352577;cursor:pointer;justify-content:center}
+header button{width:40px;padding:0;background:transparent;color:#494553}
+button::before,header button{font:22px Symbols}
+#refresh{background:#e6e0ff;color:#352577}
+.primary{background:#5847a6;color:white}
+.primary::before{content:"\f090"}
+.images::before{content:"\e3f4"}
+button:hover{filter:brightness(.93);box-shadow:inset 0 0 0 24px #5145aa12}
+button:active{filter:brightness(.84)}
+button:disabled{opacity:.65;cursor:default}
+#help,.item{border-radius:20px;padding:16px;background:#efedf7;margin-top:12px}
+#status,.meta,#help{color:#494553;font-size:13px}
+#status{margin:16px 4px 4px}
+.name{font-size:16px;overflow-wrap:anywhere;font-weight:600}
+.meta{margin:4px 0 16px;text-transform:uppercase}
+.btns{flex-wrap:wrap}
+</style>
+<body>
+<header>
+<img src="icon48.png" width="32" alt="">
+<h1>学习通课件下载器</h1>
+<button id="info" aria-label="使用说明" title="使用说明" aria-expanded="false" aria-controls="help">&#xe88e;</button>
+<button id="refresh" aria-label="刷新检测" title="刷新检测">&#xe5d5;</button>
+</header>
+<div id="help" hidden>打开包含课件的学习通章节，或单独打开云盘 Word 预览页。等待 1～2 秒后点击刷新检测。独立预览页仅支持已提供原件下载地址的 DOC 和 DOCX 文件。</div>
+<div id="status" role="status"></div>
+<div id="list"></div>
+<script src="popup.js"></script>
+</body>
 </html>
